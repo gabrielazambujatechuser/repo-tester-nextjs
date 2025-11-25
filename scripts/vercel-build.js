@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 
-const fs = require('fs');
-const path = require('path');
+import { existsSync } from 'fs';
+import { join } from 'path';
 
-const failFile = path.join(process.cwd(), 'FAIL_VERCEL');
+const failFile = join(process.cwd(), 'FAIL_VERCEL');
 
-if (fs.existsSync(failFile)) {
+if (existsSync(failFile)) {
   console.error('❌ FAIL_VERCEL file exists - triggering build failure');
   process.exit(1);
 }
