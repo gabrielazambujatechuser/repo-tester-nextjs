@@ -6,7 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node scripts/test-runner.js",
+    "test:vercel": "./scripts/trigger-scenario.sh reset-vercel-fail",
+    "test:github": "./scripts/trigger-scenario.sh reset-github-fail",
+    "test:both": "./scripts/trigger-scenario.sh reset-both-fail",
+    "test:github:lint": "./scripts/trigger-scenario.sh reset-github-lint-fail",
+    "test:github:test": "./scripts/trigger-scenario.sh reset-github-test-fail",
+    "test:github:workflow": "./scripts/trigger-scenario.sh reset-github-workflow-fail",
+    "test:github:all": "./scripts/trigger-scenario.sh reset-github-all-fail",
+    "test:all": "./scripts/trigger-scenario.sh reset-github-all-fail"
   },
   "dependencies": {
     "next": "16.0.4",

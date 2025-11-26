@@ -90,6 +90,361 @@ case $SCENARIO in
     git push
     ;;
     
+  "reset-vercel-fail")
+    echo "🔄 Scenario: Delete branch, create new one, trigger Vercel failure only"
+    CURRENT_BRANCH=$(git branch --show-current)
+    
+    if [ -z "$BRANCH_NAME" ]; then
+      BRANCH_NAME=$CURRENT_BRANCH
+    fi
+    
+    # Switch to main or master before deleting
+    BASE_BRANCH="main"
+    if ! git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      BASE_BRANCH="master"
+    fi
+    
+    if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      echo "📌 Switching to base branch: $BASE_BRANCH"
+      git checkout "$BASE_BRANCH"
+    fi
+    
+    # Delete local branch if it exists
+    if git rev-parse --verify "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting local branch: $BRANCH_NAME"
+      git branch -D "$BRANCH_NAME"
+    fi
+    
+    # Delete remote branch if it exists
+    if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting remote branch: $BRANCH_NAME"
+      git push origin --delete "$BRANCH_NAME" 2>/dev/null || true
+    fi
+    
+    # Create new branch
+    echo "🌿 Creating new branch: $BRANCH_NAME"
+    git checkout -b "$BRANCH_NAME"
+    
+    # Trigger Vercel failure only
+    echo "🔧 Triggering Vercel failure"
+    rm -f FAIL_GITHUB
+    touch FAIL_VERCEL
+    git add FAIL_VERCEL
+    git commit -m "test: trigger Vercel failure"
+    
+    # Push the new branch
+    echo "📤 Pushing to origin"
+    git push -u origin "$BRANCH_NAME"
+    
+    echo ""
+    echo "✅ Branch '$BRANCH_NAME' recreated and pushed with Vercel failure"
+    echo "🔗 Create PR: https://github.com/gabrielazambujatechuser/repo-tester-nextjs/compare/$BRANCH_NAME?expand=1"
+    ;;
+    
+  "reset-github-fail")
+    echo "🔄 Scenario: Delete branch, create new one, trigger GitHub workflow failure (backward compatible)"
+    CURRENT_BRANCH=$(git branch --show-current)
+    
+    if [ -z "$BRANCH_NAME" ]; then
+      BRANCH_NAME=$CURRENT_BRANCH
+    fi
+    
+    # Switch to main or master before deleting
+    BASE_BRANCH="main"
+    if ! git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      BASE_BRANCH="master"
+    fi
+    
+    if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      echo "📌 Switching to base branch: $BASE_BRANCH"
+      git checkout "$BASE_BRANCH"
+    fi
+    
+    # Delete local branch if it exists
+    if git rev-parse --verify "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting local branch: $BRANCH_NAME"
+      git branch -D "$BRANCH_NAME"
+    fi
+    
+    # Delete remote branch if it exists
+    if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting remote branch: $BRANCH_NAME"
+      git push origin --delete "$BRANCH_NAME" 2>/dev/null || true
+    fi
+    
+    # Create new branch
+    echo "🌿 Creating new branch: $BRANCH_NAME"
+    git checkout -b "$BRANCH_NAME"
+    
+    # Trigger GitHub workflow failure (backward compatible with old FAIL_GITHUB)
+    echo "🔧 Triggering GitHub workflow failure"
+    rm -f FAIL_VERCEL FAIL_GITHUB_LINT FAIL_GITHUB_TEST
+    touch FAIL_GITHUB_WORKFLOW
+    git add FAIL_GITHUB_WORKFLOW
+    git commit -m "test: trigger GitHub workflow failure"
+    
+    # Push the new branch
+    echo "📤 Pushing to origin"
+    git push -u origin "$BRANCH_NAME"
+    
+    echo ""
+    echo "✅ Branch '$BRANCH_NAME' recreated and pushed with GitHub workflow failure"
+    echo "🔗 Create PR: https://github.com/gabrielazambujatechuser/repo-tester-nextjs/compare/$BRANCH_NAME?expand=1"
+    ;;
+    
+  "reset-both-fail")
+    echo "🔄 Scenario: Delete branch, create new one, trigger both failures"
+    CURRENT_BRANCH=$(git branch --show-current)
+    
+    if [ -z "$BRANCH_NAME" ]; then
+      BRANCH_NAME=$CURRENT_BRANCH
+    fi
+    
+    # Switch to main or master before deleting
+    BASE_BRANCH="main"
+    if ! git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      BASE_BRANCH="master"
+    fi
+    
+    if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      echo "📌 Switching to base branch: $BASE_BRANCH"
+      git checkout "$BASE_BRANCH"
+    fi
+    
+    # Delete local branch if it exists
+    if git rev-parse --verify "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting local branch: $BRANCH_NAME"
+      git branch -D "$BRANCH_NAME"
+    fi
+    
+    # Delete remote branch if it exists
+    if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting remote branch: $BRANCH_NAME"
+      git push origin --delete "$BRANCH_NAME" 2>/dev/null || true
+    fi
+    
+    # Create new branch
+    echo "🌿 Creating new branch: $BRANCH_NAME"
+    git checkout -b "$BRANCH_NAME"
+    
+    # Trigger both failures
+    echo "🔧 Triggering both GitHub and Vercel failures"
+    touch FAIL_GITHUB FAIL_VERCEL
+    git add FAIL_GITHUB FAIL_VERCEL
+    git commit -m "test: trigger both GitHub and Vercel failures"
+    
+    # Push the new branch
+    echo "📤 Pushing to origin"
+    git push -u origin "$BRANCH_NAME"
+    
+    echo ""
+    echo "✅ Branch '$BRANCH_NAME' recreated and pushed with both failures"
+    echo "🔗 Create PR: https://github.com/gabrielazambujatechuser/repo-tester-nextjs/compare/$BRANCH_NAME?expand=1"
+    ;;
+    
+  "reset-github-lint-fail")
+    echo "🔄 Scenario: Delete branch, create new one, trigger GitHub lint failure"
+    CURRENT_BRANCH=$(git branch --show-current)
+    
+    if [ -z "$BRANCH_NAME" ]; then
+      BRANCH_NAME=$CURRENT_BRANCH
+    fi
+    
+    # Switch to main or master before deleting
+    BASE_BRANCH="main"
+    if ! git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      BASE_BRANCH="master"
+    fi
+    
+    if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      echo "📌 Switching to base branch: $BASE_BRANCH"
+      git checkout "$BASE_BRANCH"
+    fi
+    
+    # Delete local branch if it exists
+    if git rev-parse --verify "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting local branch: $BRANCH_NAME"
+      git branch -D "$BRANCH_NAME"
+    fi
+    
+    # Delete remote branch if it exists
+    if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting remote branch: $BRANCH_NAME"
+      git push origin --delete "$BRANCH_NAME" 2>/dev/null || true
+    fi
+    
+    # Create new branch
+    echo "🌿 Creating new branch: $BRANCH_NAME"
+    git checkout -b "$BRANCH_NAME"
+    
+    # Trigger GitHub lint failure only
+    echo "🔧 Triggering GitHub lint failure"
+    rm -f FAIL_GITHUB_TEST FAIL_GITHUB_WORKFLOW
+    touch FAIL_GITHUB_LINT
+    git add FAIL_GITHUB_LINT
+    git commit -m "test: trigger GitHub lint failure"
+    
+    # Push the new branch
+    echo "📤 Pushing to origin"
+    git push -u origin "$BRANCH_NAME"
+    
+    echo ""
+    echo "✅ Branch '$BRANCH_NAME' recreated and pushed with GitHub lint failure"
+    echo "🔗 Create PR: https://github.com/gabrielazambujatechuser/repo-tester-nextjs/compare/$BRANCH_NAME?expand=1"
+    ;;
+    
+  "reset-github-test-fail")
+    echo "🔄 Scenario: Delete branch, create new one, trigger GitHub test failure"
+    CURRENT_BRANCH=$(git branch --show-current)
+    
+    if [ -z "$BRANCH_NAME" ]; then
+      BRANCH_NAME=$CURRENT_BRANCH
+    fi
+    
+    # Switch to main or master before deleting
+    BASE_BRANCH="main"
+    if ! git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      BASE_BRANCH="master"
+    fi
+    
+    if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      echo "📌 Switching to base branch: $BASE_BRANCH"
+      git checkout "$BASE_BRANCH"
+    fi
+    
+    # Delete local branch if it exists
+    if git rev-parse --verify "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting local branch: $BRANCH_NAME"
+      git branch -D "$BRANCH_NAME"
+    fi
+    
+    # Delete remote branch if it exists
+    if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting remote branch: $BRANCH_NAME"
+      git push origin --delete "$BRANCH_NAME" 2>/dev/null || true
+    fi
+    
+    # Create new branch
+    echo "🌿 Creating new branch: $BRANCH_NAME"
+    git checkout -b "$BRANCH_NAME"
+    
+    # Trigger GitHub test failure only
+    echo "🔧 Triggering GitHub test failure"
+    rm -f FAIL_GITHUB_LINT FAIL_GITHUB_WORKFLOW
+    touch FAIL_GITHUB_TEST
+    git add FAIL_GITHUB_TEST
+    git commit -m "test: trigger GitHub test failure"
+    
+    # Push the new branch
+    echo "📤 Pushing to origin"
+    git push -u origin "$BRANCH_NAME"
+    
+    echo ""
+    echo "✅ Branch '$BRANCH_NAME' recreated and pushed with GitHub test failure"
+    echo "🔗 Create PR: https://github.com/gabrielazambujatechuser/repo-tester-nextjs/compare/$BRANCH_NAME?expand=1"
+    ;;
+    
+  "reset-github-workflow-fail")
+    echo "🔄 Scenario: Delete branch, create new one, trigger GitHub workflow failure"
+    CURRENT_BRANCH=$(git branch --show-current)
+    
+    if [ -z "$BRANCH_NAME" ]; then
+      BRANCH_NAME=$CURRENT_BRANCH
+    fi
+    
+    # Switch to main or master before deleting
+    BASE_BRANCH="main"
+    if ! git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      BASE_BRANCH="master"
+    fi
+    
+    if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      echo "📌 Switching to base branch: $BASE_BRANCH"
+      git checkout "$BASE_BRANCH"
+    fi
+    
+    # Delete local branch if it exists
+    if git rev-parse --verify "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting local branch: $BRANCH_NAME"
+      git branch -D "$BRANCH_NAME"
+    fi
+    
+    # Delete remote branch if it exists
+    if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting remote branch: $BRANCH_NAME"
+      git push origin --delete "$BRANCH_NAME" 2>/dev/null || true
+    fi
+    
+    # Create new branch
+    echo "🌿 Creating new branch: $BRANCH_NAME"
+    git checkout -b "$BRANCH_NAME"
+    
+    # Trigger GitHub workflow failure only
+    echo "🔧 Triggering GitHub workflow failure"
+    rm -f FAIL_GITHUB_LINT FAIL_GITHUB_TEST
+    touch FAIL_GITHUB_WORKFLOW
+    git add FAIL_GITHUB_WORKFLOW
+    git commit -m "test: trigger GitHub workflow failure"
+    
+    # Push the new branch
+    echo "📤 Pushing to origin"
+    git push -u origin "$BRANCH_NAME"
+    
+    echo ""
+    echo "✅ Branch '$BRANCH_NAME' recreated and pushed with GitHub workflow failure"
+    echo "🔗 Create PR: https://github.com/gabrielazambujatechuser/repo-tester-nextjs/compare/$BRANCH_NAME?expand=1"
+    ;;
+    
+  "reset-github-all-fail")
+    echo "🔄 Scenario: Delete branch, create new one, trigger all GitHub failures (lint, test, workflow)"
+    CURRENT_BRANCH=$(git branch --show-current)
+    
+    if [ -z "$BRANCH_NAME" ]; then
+      BRANCH_NAME=$CURRENT_BRANCH
+    fi
+    
+    # Switch to main or master before deleting
+    BASE_BRANCH="main"
+    if ! git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      BASE_BRANCH="master"
+    fi
+    
+    if git rev-parse --verify "$BASE_BRANCH" >/dev/null 2>&1; then
+      echo "📌 Switching to base branch: $BASE_BRANCH"
+      git checkout "$BASE_BRANCH"
+    fi
+    
+    # Delete local branch if it exists
+    if git rev-parse --verify "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting local branch: $BRANCH_NAME"
+      git branch -D "$BRANCH_NAME"
+    fi
+    
+    # Delete remote branch if it exists
+    if git ls-remote --exit-code --heads origin "$BRANCH_NAME" >/dev/null 2>&1; then
+      echo "🗑️  Deleting remote branch: $BRANCH_NAME"
+      git push origin --delete "$BRANCH_NAME" 2>/dev/null || true
+    fi
+    
+    # Create new branch
+    echo "🌿 Creating new branch: $BRANCH_NAME"
+    git checkout -b "$BRANCH_NAME"
+    
+    # Trigger all GitHub failures
+    echo "🔧 Triggering all GitHub failures (lint, test, workflow)"
+    touch FAIL_GITHUB_LINT FAIL_GITHUB_TEST FAIL_GITHUB_WORKFLOW
+    git add FAIL_GITHUB_LINT FAIL_GITHUB_TEST FAIL_GITHUB_WORKFLOW
+    git commit -m "test: trigger all GitHub failures (lint, test, workflow)"
+    
+    # Push the new branch
+    echo "📤 Pushing to origin"
+    git push -u origin "$BRANCH_NAME"
+    
+    echo ""
+    echo "✅ Branch '$BRANCH_NAME' recreated and pushed with all GitHub failures"
+    echo "🔗 Create PR: https://github.com/gabrielazambujatechuser/repo-tester-nextjs/compare/$BRANCH_NAME?expand=1"
+    ;;
+    
   "clean")
     echo "🧹 Cleaning up all failure triggers"
     rm -f FAIL_GITHUB FAIL_VERCEL

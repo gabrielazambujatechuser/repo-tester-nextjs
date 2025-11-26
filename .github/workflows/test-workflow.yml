@@ -23,17 +23,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
       
-      - name: Check for failure trigger
+      - name: Check for workflow failure trigger
         run: |
-          if [ -f "FAIL_GITHUB" ]; then
-            echo "❌ FAIL_GITHUB file exists - triggering failure"
+          if [ -f "FAIL_GITHUB_WORKFLOW" ]; then
+            echo "❌ FAIL_GITHUB_WORKFLOW file exists - triggering workflow failure"
             exit 1
           else
-            echo "✅ FAIL_GITHUB file not found - workflow will pass"
+            echo "✅ FAIL_GITHUB_WORKFLOW file not found - workflow check will pass"
           fi
       
       - name: Run build
         run: npm run build
       
       - name: Run lint
-        run: npm run lint
+        run: |
+          if [ -f "FAIL_GITHUB_LINT" ]; then
+            echo "❌ FAIL_GITHUB_LINT file exists - triggering lint failure"
+            exit 1
+          fi
+          npm run lint
+      
+      - name: Run tests
+        run: |
+          if [ -f "FAIL_GITHUB_TEST" ]; then
+            echo "❌ FAIL_GITHUB_TEST file exists - triggering test failure"
+            exit 1
+          fi
+          npm test
